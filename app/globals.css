@@ -1,0 +1,83 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono Variable", ui-monospace, SFMono-Regular, monospace;
+  --color-ink: #04070d;
+}
+
+html,
+body {
+  height: 100%;
+  background: var(--color-ink);
+  color: #fff;
+  font-family: var(--font-sans);
+}
+
+body {
+  overflow: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+.glass {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.07), rgba(255, 255, 255, 0.025));
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  backdrop-filter: blur(14px) saturate(140%);
+}
+
+.scroll-thin::-webkit-scrollbar {
+  width: 6px;
+}
+.scroll-thin::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.14);
+  border-radius: 99px;
+}
+
+@keyframes master-warning {
+  0%, 100% { box-shadow: inset 0 0 0 2px rgba(239, 68, 68, 0), inset 0 0 90px rgba(239, 68, 68, 0); }
+  50% { box-shadow: inset 0 0 0 2px rgba(239, 68, 68, 0.9), inset 0 0 90px rgba(239, 68, 68, 0.28); }
+}
+.master-warning {
+  animation: master-warning 0.7s ease-in-out infinite;
+}
+
+/* range slider */
+input[type="range"].timeline {
+  -webkit-appearance: none;
+  appearance: none;
+  background: transparent;
+  width: 100%;
+  height: 22px;
+  cursor: pointer;
+}
+input[type="range"].timeline::-webkit-slider-runnable-track {
+  height: 4px;
+  border-radius: 99px;
+  background: linear-gradient(to right, var(--fill, #22d3ee) var(--p, 0%), rgba(255, 255, 255, 0.14) var(--p, 0%));
+}
+input[type="range"].timeline::-moz-range-track {
+  height: 4px;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.14);
+}
+input[type="range"].timeline::-moz-range-progress {
+  height: 4px;
+  border-radius: 99px;
+  background: var(--fill, #22d3ee);
+}
+input[type="range"].timeline::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 14px;
+  height: 14px;
+  margin-top: -5px;
+  border-radius: 99px;
+  background: #fff;
+  box-shadow: 0 0 0 4px rgba(34, 211, 238, 0.25), 0 2px 8px rgba(0, 0, 0, 0.5);
+}
+input[type="range"].timeline::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  border: 0;
+  border-radius: 99px;
+  background: #fff;
+}
