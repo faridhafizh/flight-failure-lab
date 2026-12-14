@@ -6,17 +6,43 @@
   --color-ink: #04070d;
 }
 
+/* Short viewports = phones in landscape, small laptops. */
+@custom-variant short (@media (max-height: 520px));
+/* Coarse pointers = touch screens, where tap targets need extra room. */
+@custom-variant coarse (@media (pointer: coarse));
+
 html,
 body {
   height: 100%;
   background: var(--color-ink);
   color: #fff;
   font-family: var(--font-sans);
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
 }
 
 body {
   overflow: hidden;
+  overscroll-behavior: none;
   -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Keep content clear of notches and the home indicator (viewport-fit=cover). */
+.safe-x {
+  padding-left: env(safe-area-inset-left);
+  padding-right: env(safe-area-inset-right);
+}
+.safe-t {
+  padding-top: env(safe-area-inset-top);
+}
+
+.no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
 }
 
 .glass {
@@ -25,8 +51,13 @@ body {
   backdrop-filter: blur(14px) saturate(140%);
 }
 
+.scroll-thin {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.14) transparent;
+}
 .scroll-thin::-webkit-scrollbar {
   width: 6px;
+  height: 6px;
 }
 .scroll-thin::-webkit-scrollbar-thumb {
   background: rgba(255, 255, 255, 0.14);
@@ -80,4 +111,66 @@ input[type="range"].timeline::-moz-range-thumb {
   border: 0;
   border-radius: 99px;
   background: #fff;
+}
+
+/* Larger scrub target on touch screens. */
+@media (pointer: coarse) {
+  input[type="range"].timeline {
+    height: 32px;
+  }
+  input[type="range"].timeline::-webkit-slider-thumb {
+    width: 20px;
+    height: 20px;
+    margin-top: -8px;
+    box-shadow: 0 0 0 6px rgba(34, 211, 238, 0.22), 0 2px 8px rgba(0, 0, 0, 0.5);
+  }
+  input[type="range"].timeline::-moz-range-thumb {
+    width: 20px;
+    height: 20px;
+  }
+}
+
+/* Blurring live WebGL is expensive on phones; keep the frosted look without it. */
+@media (pointer: coarse) {
+  .glass {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    background: linear-gradient(180deg, rgba(13, 19, 29, 0.9), rgba(8, 12, 20, 0.86));
+  }
+}
+
+/* Short landscape phones: compact side-by-side layout instead of stacking. */
+@media (orientation: landscape) and (max-height: 520px) and (max-width: 767px) {
+  .app-shell {
+    flex-direction: row;
+  }
+  .app-left {
+    gap: 0.5rem;
+    padding: max(0.5rem, env(safe-area-inset-top)) 0.5rem max(0.5rem, env(safe-area-inset-bottom));
+  }
+  .app-panel {
+    display: flex;
+    width: min(272px, 42vw);
+    gap: 0.75rem;
+    padding: 0.625rem;
+  }
+  .app-sheet {
+    display: none;
+  }
+}
+
+/* When the phone sheet is expanded on a short screen the 3D viewport becomes
+   tiny; drop the secondary HUD so nothing overlaps. */
+.sheet-fade {
+  transition: opacity 180ms ease;
+}
+.app-left:has(.app-sheet[data-open]) .sheet-fade {
+  opacity: 0;
+  visibility: hidden;
+}
+@media (min-width: 768px) {
+  .app-left:has(.app-sheet[data-open]) .sheet-fade {
+    opacity: 1;
+    visibility: visible;
+  }
 }

@@ -22,7 +22,7 @@ export default function Callouts() {
   return (
     <>
       {master && <div className="master-warning pointer-events-none absolute inset-0 rounded-2xl" />}
-      <div className="pointer-events-none absolute inset-x-0 bottom-3 flex flex-col items-center gap-1.5 px-3">
+      <div className="sheet-fade pointer-events-none absolute inset-x-0 bottom-3 flex flex-col items-center gap-1.5 pl-[112px] pr-3 sm:pl-[156px] lg:pl-3">
         <AnimatePresence initial={false}>
           {recent.map((c) => {
             const { cls, Icon } = STYLE[c.level];
@@ -33,7 +33,7 @@ export default function Callouts() {
                 animate={{ opacity: 1, y: 0, scale: 1 }}
                 exit={{ opacity: 0, y: -6 }}
                 transition={{ duration: 0.22 }}
-                className={`flex items-center gap-2 rounded-lg border px-3 py-1.5 font-mono text-[11px] font-semibold tracking-[0.14em] backdrop-blur-md ${cls}`}
+                className={`flex max-w-full items-center gap-2 rounded-lg border px-2.5 py-1.5 font-mono text-[10px] font-semibold leading-tight tracking-[0.12em] backdrop-blur-md sm:px-3 sm:text-[11px] sm:tracking-[0.14em] ${cls}`}
               >
                 <Icon size={13} />
                 {c.text}

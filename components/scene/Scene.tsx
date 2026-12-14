@@ -12,7 +12,7 @@ import World from './World';
 import { CloudField, DebrisLayer, ParticleLayer, ShockLayer } from './Particles';
 import { CameraRig, FireLight, PostFX, SimDriver } from './Systems';
 
-function SceneContent({ sc, flashRef }: { sc: CrashScenario; flashRef: RefObject<HTMLDivElement | null> }) {
+function SceneContent({ sc, flashRef, low }: { sc: CrashScenario; flashRef: RefObject<HTMLDivElement | null>; low: boolean }) {
   const atm = ATMOSPHERES[sc.flight.atmosphere];
   const target = useRef(new THREE.Vector3(0, 0, 0));
   const { main, traffic, fx } = useMemo(() => {
@@ -37,12 +37,12 @@ function SceneContent({ sc, flashRef }: { sc: CrashScenario; flashRef: RefObject
       <FireLight plan={main} />
 
       <CameraRig plan={main} target={target} />
-      <PostFX bloom={atm.bloom} />
+      <PostFX bloom={atm.bloom} low={low} />
     </>
   );
 }
 
-export default function Scene({ flashRef }: { flashRef: RefObject<HTMLDivElement | null> }) {
+export default function Scene({ flashRef, low = false }: { flashRef: RefObject<HTMLDivElement | null>; low?: boolean }) {
   const sc = useSim((s) => s.scenario);
-  return <SceneContent key={sc.id} sc={sc} flashRef={flashRef} />;
+  return <SceneContent key={sc.id} sc={sc} flashRef={flashRef} low={low} />;
 }

@@ -71,6 +71,7 @@ Because the entire simulation is a **pure function of time**, you can pause, rew
 - **Four camera modes:** Orbit (follows the aircraft), Chase, Cockpit, and Cinema.
 - **Cockpit display:** attitude indicator, live telemetry (altitude AGL, airspeed, vertical speed, G-load), and warning callouts with master-warning flash.
 - **Timeline transport:** scrubbable timeline with event markers and `0.25×` to `2×` playback.
+- **Responsive shell:** full-screen 3D with a swipeable scenario sheet on phones, a compact side-by-side layout on tablets and landscape phones, 44px touch targets, safe-area support, and an automatically lighter render pipeline on touch devices.
 - **Performance-minded:** telemetry reaches React at 20 Hz while the 3D scene reads a mutable clock, so there are no per-frame React renders.
 
 ---
@@ -160,6 +161,8 @@ bun run start
 | `R` | Restart the current scenario |
 | `1` `2` `3` `4` | Orbit / Chase / Cockpit / Cinema camera |
 | `←` `→` | Scrub ±0.5 s |
+| Drag / pinch (touch) | Orbit / zoom the 3D view |
+| Swipe the scenario sheet up | Expand telemetry and scenario details |
 
 All controls are also available on-screen. For automation and debugging, `window.__sim` exposes the Zustand store and the simulation clock.
 

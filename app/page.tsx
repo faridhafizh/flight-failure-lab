@@ -4,6 +4,7 @@ import { useEffect } from 'react';
 import ScenarioSelector from '@/components/ScenarioSelector';
 import CrashStats from '@/components/CrashStats';
 import Transport from '@/components/ui/Transport';
+import MobileSheet from '@/components/ui/MobileSheet';
 import { simClock, useSim, type ViewMode } from '@/lib/store';
 
 const FlightSimulator = dynamic(() => import('@/components/FlightSimulator'), {
@@ -40,32 +41,39 @@ export default function Page() {
   useShortcuts();
   const scenario = useSim((s) => s.scenario);
   return (
-    <main className="flex h-dvh w-screen flex-col overflow-hidden bg-[#04070d] text-white lg:flex-row">
-      {/* Left: 3D */}
-      <div className="relative flex min-h-0 flex-1 flex-col gap-3 p-3 lg:p-4">
-        <header className="flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-white text-[11px] font-black tracking-widest text-black">LAB</div>
-            <div>
-              <div className="text-[13px] font-bold tracking-[0.15em]">FLIGHT FAILURE LAB</div>
-              <div className="font-mono text-[10px] tracking-widest text-white/40">NEXT.JS 16 • REACT THREE FIBER • POSTPROCESSING • TAILWIND 4</div>
+    <main className="app-shell safe-x flex h-dvh w-full flex-col overflow-hidden bg-[#04070d] text-white md:flex-row">
+      {/* Left: 3D viewport + transport (+ bottom sheet on phones) */}
+      <div className="app-left safe-t relative flex min-h-0 min-w-0 flex-1 flex-col gap-2 p-2 pb-0 sm:p-3 sm:pb-0 md:gap-3 md:p-4 md:pb-4">
+        <header className="flex shrink-0 items-center justify-between gap-2">
+          <div className="flex min-w-0 items-center gap-2.5 sm:gap-3">
+            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-white text-[10px] font-black tracking-widest text-black sm:h-9 sm:w-9 sm:text-[11px]">
+              LAB
+            </div>
+            <div className="min-w-0">
+              <div className="truncate text-[12px] font-bold tracking-[0.14em] sm:text-[13px] sm:tracking-[0.15em]">FLIGHT FAILURE LAB</div>
+              <div className="hidden truncate font-mono text-[10px] tracking-widest text-white/40 lg:block">
+                NEXT.JS 16 • REACT THREE FIBER • POSTPROCESSING • TAILWIND 4
+              </div>
             </div>
           </div>
-          <div className="hidden items-center gap-2 font-mono text-[10px] md:flex">
-            <span className="rounded-full border border-white/10 bg-white/5 px-2 py-1 text-white/40">SPACE ▶ · 1-4 CAM · R RESTART</span>
+          <div className="flex shrink-0 items-center gap-2 font-mono text-[10px]">
+            <span className="hidden rounded-full border border-white/10 bg-white/5 px-2 py-1 text-white/40 lg:inline">
+              SPACE ▶ · 1-4 CAM · R RESTART
+            </span>
             <span className="rounded-full border border-cyan-500/20 bg-cyan-500/10 px-2 py-1 text-cyan-300">LIVE 3D</span>
           </div>
         </header>
 
-        <div className="min-h-[46vh] flex-1 lg:min-h-0">
+        <div className="min-h-0 flex-1">
           <FlightSimulator />
         </div>
 
         <Transport />
+        <MobileSheet />
       </div>
 
-      {/* Right: panel */}
-      <aside className="scroll-thin flex max-h-[42vh] w-full shrink-0 flex-col gap-4 overflow-y-auto border-t border-white/10 p-3 lg:max-h-none lg:w-[400px] lg:border-l lg:border-t-0 lg:p-4">
+      {/* Right: panel — tablets and desktops */}
+      <aside className="app-panel scroll-thin hidden w-[300px] shrink-0 flex-col gap-4 overflow-y-auto border-l border-white/10 p-3 md:flex lg:w-[400px] lg:p-4 short:w-[272px] short:gap-3 short:p-2.5">
         <section>
           <h2 className="mb-2 font-mono text-[10px] tracking-[0.25em] text-white/35">SCENARIOS</h2>
           <ScenarioSelector />

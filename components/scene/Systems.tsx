@@ -149,7 +149,16 @@ export function CameraRig({ plan, target }: { plan: FlightPlan; target: RefObjec
       }
     }
     m.prev = view;
-    camera.fov = lerp(camera.fov, fov, 1 - Math.exp(-dt * 4));
+    // Tall/narrow viewports crop the aircraft horizontally. Widen the vertical
+    // FOV so the horizontal framing matches the desktop view (cockpit keeps its
+    // authored FOV because the camera sits inside the airframe).
+    const aspect = state.size.width / Math.max(1, state.size.height);
+    let targetFov = fov;
+    if (view !== 'cockpit' && aspect < 1) {
+      const half = Math.tan((fov * Math.PI) / 360) / aspect;
+      targetFov = (2 * Math.atan(half) * 180) / Math.PI;
+    }
+    camera.fov = lerp(camera.fov, targetFov, 1 - Math.exp(-dt * 4));
     camera.updateProjectionMatrix();
   });
 
@@ -202,7 +211,7 @@ export function FireLight({ plan }: { plan: FlightPlan }) {
  *  Post-processing chain
  * ------------------------------------------------------------------ */
 
-export function PostFX({ bloom }: { bloom: number }) {
+export function PostFX({ bloom, low = false }: { bloom: number; low?: boolean }) {
   const ca = useRef<{ offset: THREE.Vector2 } | null>(null);
   const offset = useMemo(() => new THREE.Vector2(0.0004, 0.0004), []);
   useFrame(() => {
@@ -211,12 +220,14 @@ export function PostFX({ bloom }: { bloom: number }) {
   });
   return (
     <EffectComposer multisampling={0} enableNormalPass={false}>
-      <Bloom intensity={bloom} luminanceThreshold={0.92} luminanceSmoothing={0.25} mipmapBlur radius={0.72} />
-      <ChromaticAberration ref={ca as never} offset={offset} radialModulation={false} modulationOffset={0} blendFunction={BlendFunction.NORMAL} />
-      <Noise opacity={0.04} blendFunction={BlendFunction.SOFT_LIGHT} />
+      <Bloom intensity={bloom} luminanceThreshold={0.92} luminanceSmoothing={0.25} mipmapBlur radius={low ? 0.55 : 0.72} />
+      {!low && (
+        <ChromaticAberration ref={ca as never} offset={offset} radialModulation={false} modulationOffset={0} blendFunction={BlendFunction.NORMAL} />
+      )}
+      {!low && <Noise opacity={0.04} blendFunction={BlendFunction.SOFT_LIGHT} />}
       <Vignette eskil={false} offset={0.22} darkness={0.7} />
       <ToneMapping mode={ToneMappingMode.ACES_FILMIC} />
-      <SMAA />
+      {!low && <SMAA />}
     </EffectComposer>
   );
 }
