@@ -1,112 +1,127 @@
-# Flight Failure Lab
+<div align="center">
 
-**Interactive 3D aircraft-failure visualizer.** Ten engine, structural, and aerodynamic failure scenarios rendered in real time with a procedural airliner, a deterministic flight model, GPU-driven particles, and a fully scrubbable accident timeline.
+# ✈️ Flight Failure Lab
 
-![Next.js](https://img.shields.io/badge/Next.js-16-000000?logo=nextdotjs&logoColor=white)
-![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=0B0B0B)
-![Three.js](https://img.shields.io/badge/three.js-0.187-000000?logo=threedotjs&logoColor=white)
-![React Three Fiber](https://img.shields.io/badge/R3F-9-000000?logo=react&logoColor=61DAFB)
-![TypeScript](https://img.shields.io/badge/TypeScript-5.9-3178C6?logo=typescript&logoColor=white)
-![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-4-06B6D4?logo=tailwindcss&logoColor=white)
+**An interactive 3D aircraft-failure visualizer, rendered in real time and fully scrubbable.**
+
+Ten engine, structural, and aerodynamic failure scenarios, built on a procedural airliner, a deterministic flight model, stateless GPU particles, and a live cockpit HUD.
+
+[![Next.js](https://img.shields.io/badge/Next.js-16-000000?logo=nextdotjs&logoColor=white)](https://nextjs.org)
+[![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=0B0B0B)](https://react.dev)
+[![three.js](https://img.shields.io/badge/three.js-0.187-000000?logo=threedotjs&logoColor=white)](https://threejs.org)
+[![R3F](https://img.shields.io/badge/R3F-9-000000?logo=react&logoColor=61DAFB)](https://docs.pmnd.rs/react-three-fiber)
+[![TypeScript](https://img.shields.io/badge/TypeScript-5.9-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org)
+[![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-4-06B6D4?logo=tailwindcss&logoColor=white)](https://tailwindcss.com)
 ![Status](https://img.shields.io/badge/status-active-22c55e)
 
----
+[Features](#-features) ·
+[Scenarios](#-scenarios) ·
+[Quick Start](#-quick-start) ·
+[Controls](#-controls) ·
+[Architecture](#-architecture) ·
+[Adding a Scenario](#-adding-a-scenario)
 
-## Overview
+<!-- Replace with a real screenshot or GIF, e.g. docs/preview.gif -->
+<!-- <img src="docs/preview.gif" alt="Flight Failure Lab preview" width="860" /> -->
 
-Flight Failure Lab recreates ten well-known classes of aircraft failure — dual engine loss, stall, turbulence breakup, bird strike, gear collapse, runway overrun, CFIT, mid-air collision, icing, and fuel exhaustion — as short, cinematic 3D sequences.
+</div>
 
-Every scenario is built from the same primitives: a shared procedural airliner, an analytic terrain field, a deterministic flight path, and a declarative effects graph. Because the whole simulation is a pure function of time, you can pause, rewind, and scrub through an accident frame by frame while watching the instruments react.
-
-> **Educational use only.** These visualizations are simplified for illustration and are not suitable for flight training, operational decision-making, or engineering analysis.
-
----
-
-## Table of Contents
-
-- [Features](#features)
-- [Scenarios](#scenarios)
-- [Tech Stack](#tech-stack)
-- [Getting Started](#getting-started)
-- [Controls](#controls)
-- [Project Structure](#project-structure)
-- [How It Works](#how-it-works)
-- [Available Scripts](#available-scripts)
-- [Adding a Scenario](#adding-a-scenario)
-- [Disclaimer](#disclaimer)
+> [!IMPORTANT]
+> **Educational use only.** The scenarios and physics are simplified for illustration. They are not suitable for flight training, operational decision-making, or engineering analysis.
 
 ---
 
-## Features
+## 📖 Overview
+
+Flight Failure Lab recreates ten well-known classes of aircraft failure as short, cinematic 3D sequences: dual engine loss, stall, turbulence breakup, bird strike, gear collapse, runway overrun, CFIT, mid-air collision, icing, and fuel exhaustion.
+
+Every scenario is composed from the same four primitives:
+
+| Primitive | Role |
+|-----------|------|
+| **Procedural airliner** | A shared, fully procedural aircraft model |
+| **Analytic terrain field** | One height function used by mesh, physics, and particles |
+| **Deterministic flight path** | Aircraft pose as a pure function of time |
+| **Declarative effects graph** | Fire, smoke, sparks, and debris described as data |
+
+Because the entire simulation is a **pure function of time**, you can pause, rewind, and scrub through an accident frame by frame while watching the instruments react.
+
+---
+
+## ✨ Features
 
 ### Simulation
 
-- **Deterministic flight model** — every pose is a pure function of time (`lib/flight.ts`), so the timeline is fully scrubbable and reproducible.
+- **Deterministic flight model:** every pose is computed in `lib/flight.ts`, making playback fully scrubbable and reproducible.
 - **10 authored scenarios** with distinct phases, severities, causes, and recovery lessons.
-- **Realistic unit handling** — compressed playback is converted back into plausible vertical speeds, airspeeds, and G-loads for the HUD.
-- **Airframe breakup** — wings, engines, tail, and fuselage sections separate and follow ballistic arcs over the real terrain.
-- **Traffic aircraft** for the mid-air collision scenario, with its own independent breakup.
+- **Realistic unit handling:** compressed playback is converted back into plausible vertical speeds, airspeeds, and G-loads for the HUD.
+- **Airframe breakup:** wings, engines, tail, and fuselage sections separate and follow ballistic arcs over the real terrain.
+- **Traffic aircraft** in the mid-air collision scenario, with independent breakup.
 
 ### Visuals
 
-- **Procedural airliner** — lathe/loft-built fuselage, airfoil-section wings and winglets, spinning fan blades, retractable gear, RAT, and nav/strobe/beacon lighting. Control surfaces move with the aircraft's attitude rates.
-- **Stateless GPU particles** — fire, smoke, sparks, spray, dust, snow, feathers, debris, and wingtip vortices are instanced billboards computed from `(time, index)`, with no per-frame simulation state.
-- **Atmospheres** — golden hour, day, night, fog, thunderstorm (rain + lightning), and icing/snow.
-- **Terrain and airport** — analytic height field shared by the mesh, physics, and particles; mountain, trees, runway markings and lights, EMAS bed, terminal, and tower.
-- **Post-processing** — bloom, ACES tone mapping, vignette, film grain, chromatic aberration, and SMAA, plus impact camera shake.
+- **Procedural airliner:** lathe/loft-built fuselage, airfoil-section wings and winglets, spinning fan blades, retractable gear, RAT, and nav/strobe/beacon lighting. Control surfaces respond to attitude rates.
+- **Stateless GPU particles:** fire, smoke, sparks, spray, dust, snow, feathers, debris, and wingtip vortices, all instanced billboards computed from `(time, index)` with no per-frame simulation state.
+- **Atmospheres:** golden hour, day, night, fog, thunderstorm (rain and lightning), and icing/snow.
+- **Terrain and airport:** analytic height field, mountain, trees, runway markings and lights, EMAS bed, terminal, and tower.
+- **Post-processing:** bloom, ACES tone mapping, vignette, film grain, chromatic aberration, SMAA, and impact camera shake.
 
 ### Interface
 
-- **Four camera modes** — Orbit (follows the aircraft), Chase, Cockpit, and Cinema.
-- **Cockpit display** — attitude indicator, live telemetry (altitude AGL, airspeed, vertical speed, G-load), and warning callouts with master-warning flash.
-- **Timeline transport** — scrubbable timeline with event markers and `0.25×`–`2×` playback.
-- **Performance-minded** — telemetry reaches React at 20 Hz while the 3D scene reads a mutable clock, so there are no per-frame React renders.
+- **Four camera modes:** Orbit (follows the aircraft), Chase, Cockpit, and Cinema.
+- **Cockpit display:** attitude indicator, live telemetry (altitude AGL, airspeed, vertical speed, G-load), and warning callouts with master-warning flash.
+- **Timeline transport:** scrubbable timeline with event markers and `0.25×` to `2×` playback.
+- **Performance-minded:** telemetry reaches React at 20 Hz while the 3D scene reads a mutable clock, so there are no per-frame React renders.
 
 ---
 
-## Scenarios
+## 🛩️ Scenarios
 
 | Code | Scenario | Phase | Severity | Outcome |
 |:----:|----------|-------|:--------:|---------|
-| `EF-01` | Dual Engine Failure | Cruise | High | Forced glide |
-| `ST-02` | Aerodynamic Stall | Climb / Approach | Catastrophic | Spin & crash |
-| `TB-03` | Severe Turbulence Breakup | Cruise | Catastrophic | Structural breakup |
-| `BS-04` | Multiple Bird Strike | Takeoff | Medium | Engine fire, return |
-| `LG-05` | Landing Gear Collapse | Landing | High | Belly landing |
-| `RO-06` | Runway Overrun | Landing | High | EMAS arrest |
-| `CF-07` | CFIT — Terrain Impact | Descent | Catastrophic | Terrain collision |
-| `MA-08` | Mid-Air Collision | Cruise | Catastrophic | Uncontrolled descent |
-| `IC-09` | Severe Icing | Cruise / Holding | High | Stall & impact |
-| `FE-10` | Fuel Exhaustion | Cruise / Diversion | High | Forced landing |
+| `EF-01` | Dual Engine Failure | Cruise | 🟠 High | Forced glide |
+| `ST-02` | Aerodynamic Stall | Climb / Approach | 🔴 Catastrophic | Spin and crash |
+| `TB-03` | Severe Turbulence Breakup | Cruise | 🔴 Catastrophic | Structural breakup |
+| `BS-04` | Multiple Bird Strike | Takeoff | 🟡 Medium | Engine fire, return |
+| `LG-05` | Landing Gear Collapse | Landing | 🟠 High | Belly landing |
+| `RO-06` | Runway Overrun | Landing | 🟠 High | EMAS arrest |
+| `CF-07` | CFIT: Terrain Impact | Descent | 🔴 Catastrophic | Terrain collision |
+| `MA-08` | Mid-Air Collision | Cruise | 🔴 Catastrophic | Uncontrolled descent |
+| `IC-09` | Severe Icing | Cruise / Holding | 🟠 High | Stall and impact |
+| `FE-10` | Fuel Exhaustion | Cruise / Diversion | 🟠 High | Forced landing |
 
 ---
 
-## Tech Stack
+## 🧰 Tech Stack
 
 | Layer | Technology |
 |-------|------------|
 | Framework | [Next.js 16](https://nextjs.org) (App Router) |
 | UI | [React 19](https://react.dev), [Tailwind CSS 4](https://tailwindcss.com) |
-| 3D | [three.js](https://threejs.org) · [React Three Fiber](https://docs.pmnd.rs/react-three-fiber) · [drei](https://github.com/pmndrs/drei) |
-| Effects | [`@react-three/postprocessing`](https://github.com/pmndrs/react-postprocessing) · `postprocessing` |
+| 3D | [three.js](https://threejs.org), [React Three Fiber](https://docs.pmnd.rs/react-three-fiber), [drei](https://github.com/pmndrs/drei) |
+| Effects | [`@react-three/postprocessing`](https://github.com/pmndrs/react-postprocessing), `postprocessing` |
 | Animation | [Motion](https://motion.dev) |
 | State | [Zustand](https://zustand.docs.pmnd.rs) |
-| Icons & Fonts | [lucide-react](https://lucide.dev) · [Fontsource](https://fontsource.org) |
+| Icons & Fonts | [lucide-react](https://lucide.dev), [Fontsource](https://fontsource.org) |
 | Language | TypeScript 5.9 |
 
 ---
 
-## Getting Started
+## 🚀 Quick Start
 
 ### Prerequisites
 
 - **Node.js ≥ 20.9** or **Bun**
-- A modern browser with WebGL 2 support
+- A modern browser with **WebGL 2** support
 
 ### Install and run
 
 ```bash
-# with Bun (recommended)
+# Clone
+git clone https://github.com/faridhafizh/plane-crash.git
+cd plane-crash
+
+# Install and start (Bun recommended)
 bun install
 bun run dev
 
@@ -115,7 +130,7 @@ npm install
 npm run dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000).
+Open **http://localhost:3000**.
 
 ### Production build
 
@@ -124,15 +139,20 @@ bun run build
 bun run start
 ```
 
-### Type checking
+### Scripts
 
-```bash
-bun run typecheck
-```
+| Command | Description |
+|---------|-------------|
+| `bun run dev` | Start the development server |
+| `bun run build` | Create a production build |
+| `bun run start` | Serve the production build |
+| `bun run typecheck` | Run `tsc --noEmit` |
+
+> `npm run …` and `pnpm run …` work the same way.
 
 ---
 
-## Controls
+## 🎮 Controls
 
 | Input | Action |
 |-------|--------|
@@ -145,7 +165,35 @@ All controls are also available on-screen. For automation and debugging, `window
 
 ---
 
-## Project Structure
+## 🏗️ Architecture
+
+### Data flow
+
+```mermaid
+flowchart LR
+    S["lib/scenarios.ts<br/>(scenario data)"] --> F["lib/flight.ts<br/>pose = f(t)"]
+    S --> E["lib/effects.ts<br/>emitter bundles"]
+    T["lib/terrain.ts<br/>height field"] --> F
+    T --> E
+    T --> W["World.tsx<br/>terrain mesh"]
+    F --> R["Scene (R3F)<br/>reads mutable clock"]
+    E --> R
+    W --> R
+    C["store.ts<br/>simulation clock"] --> R
+    R -- "telemetry @ 20 Hz" --> U["React UI<br/>PFD · Callouts · Transport"]
+```
+
+### Design principles
+
+**Deterministic by design.** A scenario declares its terrain, atmosphere, duration, start conditions, maneuver, and ground-contact point. `lib/flight.ts` turns those parameters into a continuous pose function, so any frame can be rendered in isolation. That is what makes the timeline scrubbable.
+
+**Declarative effects.** Scenarios describe fire, smoke, sparks, spray, and bursts by part and time window. `lib/effects.ts` compiles those definitions into instanced emitter bundles that the renderer evaluates per frame.
+
+**No per-frame React work.** The simulation clock is a mutable object read directly by the 3D scene. React only subscribes to throttled telemetry (20 Hz) and UI state, keeping the render loop independent of component updates.
+
+**One source of truth for terrain.** The same analytic height function drives the terrain mesh, the aircraft's ground collision, and particle spawning, so everything lines up.
+
+### Project structure
 
 ```
 plane-crash/
@@ -185,53 +233,40 @@ plane-crash/
 
 ---
 
-## How It Works
+## ➕ Adding a Scenario
 
-**Deterministic by design.** A scenario declares its terrain, atmosphere, duration, start conditions, maneuver, and ground-contact point. `lib/flight.ts` turns those parameters into a continuous pose function, so any frame can be rendered in isolation — which is exactly what makes the timeline scrubbable.
+Scenarios are **data, not code**. Add one object to the `scenarios` array in [`lib/scenarios.ts`](lib/scenarios.ts):
 
-**Declarative effects.** Scenarios describe fire, smoke, sparks, spray, and bursts by part and time window. `lib/effects.ts` compiles those definitions into instanced emitter bundles that the renderer evaluates per frame.
+| Field | Purpose |
+|-------|---------|
+| **Metadata** | `id`, `code`, `title`, `severity`, `phase`, `description`, `causes`, `lesson` |
+| **`flight`** | Terrain, atmosphere, duration, start altitude/speed, maneuver, impact point, outcome |
+| **`breaks`** | Which parts detach, when, and with what impulse |
+| **`effects`** | Fire, smoke, sparks, spray, and impact bursts |
+| **`callouts`** | Timed warnings and advisories |
 
-**No per-frame React work.** The simulation clock is a mutable object read directly by the 3D scene. React only subscribes to throttled telemetry (20 Hz) and UI state, keeping the render loop independent of component updates.
-
-**One source of truth for terrain.** The same analytic height function drives the terrain mesh, the aircraft's ground collision, and particle spawning, so everything lines up.
-
----
-
-## Available Scripts
-
-| Command | Description |
-|---------|-------------|
-| `bun run dev` | Start the development server |
-| `bun run build` | Create a production build |
-| `bun run start` | Serve the production build |
-| `bun run typecheck` | Run `tsc --noEmit` |
-
-> `npm run …` and `pnpm run …` work the same way.
+No component changes are required. The selector, HUD, timeline, and renderer pick it up automatically.
 
 ---
 
-## Adding a Scenario
+## 🤝 Contributing
 
-Scenarios are data, not code. Add one object to the `scenarios` array in [`lib/scenarios.ts`](lib/scenarios.ts) with:
+Contributions, issues, and ideas are welcome.
 
-- **Metadata** — `id`, `code`, `title`, `severity`, `phase`, `description`, `causes`, `lesson`.
-- **`flight`** — terrain, atmosphere, duration, start altitude/speed, maneuver, impact point, and outcome.
-- **`breaks`** — which parts detach, when, and with what impulse.
-- **`effects`** — fire, smoke, sparks, spray, and impact bursts.
-- **`callouts`** — timed warnings and advisories.
-
-No component changes are required — the selector, HUD, timeline, and renderer pick it up automatically.
+1. Fork the repository and create a branch: `git checkout -b feat/my-feature`
+2. Make your changes and run `bun run typecheck`
+3. Commit with a clear message and open a pull request
 
 ---
 
-## Disclaimer
+## ⚠️ Disclaimer
 
 This project is an **educational visualization**. The scenarios, physics, and recovery advice are deliberately simplified and stylized. They must not be used for flight training, safety-critical decisions, or engineering analysis.
 
 ---
 
-## Author
+## 👤 Author
 
-Built by [faridhafizh](https://github.com/faridhafizh).
+Built by [**faridhafizh**](https://github.com/faridhafizh).
 
-If you find this useful, consider giving the repository a star.
+If you find this project useful, consider giving it a ⭐.
